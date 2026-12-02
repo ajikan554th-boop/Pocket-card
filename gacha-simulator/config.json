@@ -1,0 +1,69 @@
+{
+  "title": "Photo Pack",
+  "sound": true,
+
+  "boosters": [
+    {
+      "id": "eunchae",
+      "packName": "Eunchae",
+      "card_folders": [
+        "D:\\AI\\Eunchae"
+      ],
+      "cardsPerPack": 5,
+      "lateSlotsFrom": 4,
+      "ratesEarly": {
+        "C": 78,
+        "U": 18,
+        "R": 4
+      },
+      "ratesLate": {
+        "C": 20,
+        "U": 45,
+        "R": 22,
+        "SR": 10,
+        "UR": 3
+      }
+    },
+
+    {
+      "id": "hanni",
+      "packName": "Hanni",
+      "card_folders": [
+        "D:\\AI\\Hanni"
+      ],
+      "cardsPerPack": 5,
+      "lateSlotsFrom": 4,
+      "ratesEarly": {
+        "C": 78,
+        "U": 18,
+        "R": 4
+      },
+      "ratesLate": {
+        "C": 20,
+        "U": 45,
+        "R": 22,
+        "SR": 10,
+        "UR": 3
+      }
+    }
+  ],
+
+  "levelup_rules": {
+    "C": {
+      "next": "U",
+      "duplicates_required": 1
+    },
+    "U": {
+      "next": "R",
+      "duplicates_required": 3
+    },
+    "R": {
+      "next": "SR",
+      "duplicates_required": 7
+    },
+    "SR": {
+      "next": "UR",
+      "duplicates_required": 15
+    }
+  }
+}

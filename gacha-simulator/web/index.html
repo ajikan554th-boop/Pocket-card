@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15112b">
+<title>Photo Pack</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <h1 id="gameTitle">Photo Pack</h1>
+    <div class="topbar-right">
+      <span class="stat" id="statOwned"></span>
+      <button class="icon-btn" id="btnSound" type="button" aria-label="Suara menyala" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path id="sndIcon" fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== Layar buka pack ===== -->
+    <section id="screen-open" class="screen">
+      <div id="packStage" class="stage">
+        <div id="emptyState" class="empty" hidden>
+          <h2>Folder cards masih kosong</h2>
+          <p>Taruh foto (jpg, png, webp) ke folder <b>cards</b>. Kartunya muncul di sini otomatis, tanpa perlu menutup app.</p>
+          <p class="path" id="cardsPath"></p>
+        </div>
+
+        <div id="packWrap" class="pack-wrap">
+          <div class="burst" id="burst"></div>
+          <div class="pack" id="pack" role="button" tabindex="0" aria-label="Pack kartu. Geser bagian atasnya untuk membuka, atau tekan Enter.">
+            <div class="pack-body" id="packBody">
+              <div class="pack-title" id="packName"></div>
+              <div class="pack-window" id="packWindow"></div>
+              <div class="pack-foot" id="packFoot"></div>
+              <div class="sheen"></div>
+            </div>
+            <div class="pack-seam" id="packSeam"></div>
+            <div class="pack-strip" id="packStrip"><span class="strip-hint" aria-hidden="true">› › ›</span></div>
+          </div>
+        </div>
+
+        <p class="hint" id="packHint">Geser di bagian atas pack untuk membuka</p>
+        <button class="link-btn" id="btnQuickOpen" type="button">Buka tanpa geser</button>
+      </div>
+
+      <div id="revealStage" class="stage" hidden>
+        <div id="stack" class="stack"></div>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+        <p class="hint" id="revealHint" aria-live="polite"></p>
+        <button class="link-btn skip" id="btnSkip" type="button">Lewati ke ringkasan</button>
+      </div>
+
+      <div id="summaryStage" class="stage" hidden>
+        <h2 id="sumTitle">Pack terbuka</h2>
+        <p class="sub" id="sumSub"></p>
+        <div class="sum-grid" id="sumGrid"></div>
+        <div class="sum-actions">
+          <button class="btn primary" id="btnAgain" type="button">Buka pack lagi</button>
+          <button class="btn" id="btnToCol" type="button">Lihat koleksi</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Layar koleksi ===== -->
+    <section id="screen-collection" class="screen" hidden>
+      <div class="col-head">
+        <div>
+          <h2>Koleksi</h2>
+          <p class="sub" id="colProgress"></p>
+        </div>
+        <div class="bar" role="progressbar" aria-label="Progres koleksi"><i id="colBar"></i></div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="col-tools">
+        <label class="sel">Urutkan
+          <select id="sortSel">
+            <option value="rarity">Kelangkaan</option>
+            <option value="newest">Terbaru didapat</option>
+            <option value="name">Nama</option>
+          </select>
+        </label>
+        <label class="chk"><input type="checkbox" id="onlyOwned"> Hanya yang dimiliki</label>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="col-foot">
+        <button class="link-btn" id="btnReset" type="button">Hapus semua progres</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" id="tabs">
+    <button type="button" class="tab" data-go="open" aria-current="page">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 2h10l2 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6l2-4zm.8 2L6.7 6h10.6l-1.1-2H7.8zM12 10l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5L12 10z"/></svg>
+      Buka pack
+    </button>
+    <button type="button" class="tab" data-go="collection">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z"/></svg>
+      Koleksi
+    </button>
+  </nav>
+</div>
+
+<div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="Detail kartu">
+  <div class="vstage" id="vstage"><div class="vpan" id="vpan"></div></div>
+
+  <div class="vtop">
+    <div class="vtitle">
+      <h3 id="vName"></h3>
+      <p id="vMeta"></p>
+    </div>
+    <button class="icon-btn" id="btnCloseViewer" type="button" aria-label="Tutup">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z"/></svg>
+    </button>
+  </div>
+
+  <button class="vnav prev" id="vPrev" type="button" aria-label="Kartu sebelumnya">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg>
+  </button>
+  <button class="vnav next" id="vNext" type="button" aria-label="Kartu berikutnya">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M8.6 5.4 10 4l8 8-8 8-1.4-1.4L15.2 12z"/></svg>
+  </button>
+
+  <p class="vhint" id="vHint"></p>
+
+  <div class="vbar" role="toolbar" aria-label="Kontrol zoom">
+    <div class="seg" role="group" aria-label="Tampilan">
+      <button type="button" data-vmode="card" aria-pressed="true">Kartu</button>
+      <button type="button" data-vmode="photo" aria-pressed="false">Foto asli</button>
+    </div>
+    <button type="button" class="pill primary" id="btnPlayGame" title="Mainkan minigame dengan foto ini">Mainkan</button>
+    <div class="zoomctl">
+      <button type="button" class="zbtn" id="zOut" aria-label="Perkecil">&minus;</button>
+      <input type="range" id="zRange" min="0" max="1000" value="0" aria-label="Tingkat zoom">
+      <button type="button" class="zbtn" id="zIn" aria-label="Perbesar">+</button>
+      <output id="zVal" aria-live="off">100%</output>
+    </div>
+    <button type="button" class="pill" id="zOne" hidden title="Tampilkan 1 piksel foto = 1 piksel layar">1:1</button>
+    <button type="button" class="pill" id="zReset">Reset</button>
+    <button type="button" class="pill primary" id="btnLevelUp" title="Level up kartu ini dengan duplikat" hidden>Level Up</button>
+  </div>
+</div>
+
+<div id="flash"></div>
+<canvas id="fx"></canvas>
+
+<!-- ===== Puzzle jigsaw ===== -->
+<div id="puzzle" class="puzzle" hidden role="dialog" aria-modal="true" aria-label="Puzzle jigsaw">
+  <div class="puzzle-head">
+    <div class="puzzle-meta">
+      <h3 id="pzName"></h3>
+      <p id="pzInfo"></p>
+    </div>
+    <div class="puzzle-toolbar">
+      <div class="puzzle-diff" id="pzDiff" role="group" aria-label="Pilihan kesulitan">
+        <button type="button" data-diff="easy" aria-pressed="true">Mudah</button>
+        <button type="button" data-diff="medium" aria-pressed="false">Sedang</button>
+        <button type="button" data-diff="hard" aria-pressed="false">Sulit</button>
+      </div>
+      <div class="puzzle-timer" id="pzTimer">00:00</div>
+    </div>
+    <div class="puzzle-actions">
+      <button type="button" class="btn sm" id="pzShuffle">Acak</button>
+      <button type="button" class="btn sm" id="pzOriginal">Foto Asli</button>
+      <button type="button" class="btn sm" id="pzReset">Ulangi</button>
+      <button class="icon-btn" id="pzClose" type="button" aria-label="Tutup puzzle">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="puzzle-stage">
+    <div class="pz-board" id="pzBoard">
+      <div class="pz-target" id="pzTarget">
+        <img id="pzHintImg" class="pz-hint-img" alt="Foto Asli" hidden>
+      </div>
+      <div class="pz-grid" id="pzGrid"></div>
+      <div class="pz-scatter" id="pzScatter"></div>
+    </div>
+  </div>
+
+  <div class="pz-complete" id="pzComplete" hidden>
+    <div class="pz-complete-card">
+      <h2>Puzzle Selesai!</h2>
+      <p id="pzCompleteTime"></p>
+      <div class="sum-actions">
+        <button class="btn primary" id="pzPlayAgain" type="button">Mainkan lagi</button>
+        <button class="btn" id="pzCloseComplete" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<div id="fatal" class="fatal" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
